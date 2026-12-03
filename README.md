@@ -2,7 +2,7 @@
 
 Simulating repeated social-media re-sharing (Meme200), then undoing it with a fine-tuned NAFNet (+6 dB PSNR).
 
-> Course: Computational Photography (EE6620), National Tsing Hua University, Spring 2025 | Team project (Group 8)
+> **Course:** Computational Photography (EE6620), National Tsing Hua University, Spring 2025  |  Team of 3 (my part: paper survey, data synthesis pipeline design, restoration model training)
 
 ![Validation results](figures/val_results.jpg)
 *Meme200 validation images. Top row: 20 re-share cycles (40 JPEG compressions); bottom row: 50 cycles (100 compressions). Each triplet: ground truth | degraded input | restored.*
@@ -19,7 +19,6 @@ Simulating repeated social-media re-sharing (Meme200), then undoing it with a fi
 - Fine-tuned NAFNet from its REDS checkpoint (deblurring with JPEG artifacts). PSNR rose by **+6.03 dB** at 20 cycles and **+8.24 dB** at 50 cycles over the degraded input.
 - Ran ablations on the loss (PSNR vs. Charbonnier), training from scratch, and swapping NAFNet's encoder for [DarkIR](https://github.com/cidautai/DarkIR) EBlocks, which work on the FFT amplitude.
 
-**My contribution** (team of 3): I set up NAFNet and ran the restoration experiments in this repo on my own GPU (RTX 4060, WSL2 Ubuntu). That covers fine-tuning on the 20- and 50-cycle sets, the loss / from-scratch / EBlock ablation, the cross-degradation tests and inference on real-world memes.
 
 ## Method
 
