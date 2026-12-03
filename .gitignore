@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Model weights and training state
+*.pth
+*.pt
+*.ckpt
+*.state
+*.safetensors
+
+# Data (Meme200 images are third-party and not redistributed)
+datasets/
+data/
+*.lmdb/
+
+# Training / evaluation outputs
+experiments/
+results/
+logs/
+tb_logger/
+wandb/
+*.log
+*.tfevents.*
+
+# Archives and large media
+*.zip
+*.tar
+*.tar.gz
+*.7z
+*.mp4
+*.avi
+*.mov
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/

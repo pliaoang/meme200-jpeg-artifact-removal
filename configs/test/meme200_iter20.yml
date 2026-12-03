@@ -1,0 +1,54 @@
+# Evaluate the fine-tuned model on the Meme200 (20 cycles) validation set. Point pretrain_network_g at another run to evaluate it.
+# Adapted from NAFNet's options/test/REDS/NAFNet-width64.yml
+# (https://github.com/megvii-research/NAFNet).
+
+# general settings
+name: NAFNet-Meme200-iter20-test
+model_type: ImageRestorationModel
+scale: 1
+num_gpu: 1  # set num_gpu: 0 for cpu mode
+manual_seed: 10
+
+# dataset and data loader settings
+datasets:
+  test:
+    name: meme200-iter20-val
+    type: PairedImageDataset
+    dataroot_gt: ./datasets/meme200_iter20/val/target
+    dataroot_lq: ./datasets/meme200_iter20/val/input
+    io_backend:
+      type: disk
+
+# network structures
+network_g:
+  type: NAFNetLocal
+  width: 64
+  enc_blk_nums: [1, 1, 1, 28]
+  middle_blk_num: 1
+  dec_blk_nums: [1, 1, 1, 1]
+
+# path
+path:
+  pretrain_network_g: experiments/NAFNet-Meme200-iter20-finetune/models/net_g_latest.pth
+  strict_load_g: true
+  resume_state: ~
+
+# validation settings
+val:
+  save_img: true
+  grids: false
+
+  metrics:
+    psnr:
+      type: calculate_psnr
+      crop_border: 0
+      test_y_channel: false
+    ssim:
+      type: calculate_ssim
+      crop_border: 0
+      test_y_channel: false
+
+# dist training settings
+dist_params:
+  backend: nccl
+  port: 29500

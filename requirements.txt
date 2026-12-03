@@ -1,0 +1,12 @@
+# Degradation pipeline + analysis scripts (degradation/)
+numpy
+opencv-python
+Pillow
+scikit-image>=0.19   # channel_axis argument of structural_similarity
+matplotlib>=3.5
+tqdm
+
+# Training / evaluation run inside an upstream NAFNet checkout, see README "Usage":
+#   torch + torchvision (the experiments used PyTorch 1.11.0 / TorchVision 0.12.0, CUDA)
+#   pip install -r NAFNet/requirements.txt
+#   python setup.py develop --no_cuda_ext

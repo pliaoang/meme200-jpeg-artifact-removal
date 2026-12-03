@@ -1,0 +1,102 @@
+# Main model for the heavier setting: fine-tune REDS NAFNet on Meme200 (50 cycles) with PSNRLoss.
+# Adapted from NAFNet's options/train/REDS/NAFNet-width64.yml
+# (https://github.com/megvii-research/NAFNet), tuned for a single 8 GB GPU.
+
+# general settings
+name: NAFNet-Meme200-iter50-finetune
+model_type: ImageRestorationModel
+scale: 1
+num_gpu: 1
+manual_seed: 42
+
+datasets:
+  train:
+    name: meme200-iter50-train
+    type: PairedImageDataset
+    dataroot_gt: ./datasets/meme200_iter50/train/target
+    dataroot_lq: ./datasets/meme200_iter50/train/input
+    io_backend:
+      type: disk
+
+    gt_size: 128
+    use_flip: true
+    use_rot: true
+
+    # data loader
+    use_shuffle: true
+    num_worker_per_gpu: 4
+    batch_size_per_gpu: 4
+    dataset_enlarge_ratio: 1
+    prefetch_mode: ~
+
+  val:
+    name: meme200-iter50-val
+    type: PairedImageDataset
+    dataroot_gt: ./datasets/meme200_iter50/val/target
+    dataroot_lq: ./datasets/meme200_iter50/val/input
+    io_backend:
+      type: disk
+
+network_g:
+  type: NAFNetLocal
+  width: 64
+  enc_blk_nums: [1, 1, 1, 28]
+  middle_blk_num: 1
+  dec_blk_nums: [1, 1, 1, 1]
+
+# path
+path:
+  pretrain_network_g: experiments/pretrained_models/NAFNet-REDS-width64.pth  # NAFNet REDS (deblur + JPEG) weights
+  strict_load_g: true
+  resume_state: ~
+
+# training settings
+train:
+  optim_g:
+    type: AdamW
+    lr: !!float 1e-4
+    weight_decay: !!float 1e-4
+    betas: [0.9, 0.9]
+
+  scheduler:
+    type: TrueCosineAnnealingLR
+    T_max: 50000
+    eta_min: !!float 1e-7
+
+  total_iter: 50000
+  warmup_iter: 1000
+
+  # losses
+  pixel_opt:
+    type: PSNRLoss
+    loss_weight: 1
+    reduction: mean
+
+# validation settings
+val:
+  val_freq: !!float 1000
+  save_img: false
+
+  metrics:
+    psnr:
+      type: calculate_psnr
+      crop_border: 0
+      test_y_channel: false
+    ssim:
+      type: calculate_ssim
+      crop_border: 0
+      test_y_channel: false
+
+# logging settings
+logger:
+  print_freq: 100
+  save_checkpoint_freq: !!float 1000
+  use_tb_logger: true
+  wandb:
+    project: ~
+    resume_id: ~
+
+# dist training settings
+dist_params:
+  backend: nccl
+  port: 29500
